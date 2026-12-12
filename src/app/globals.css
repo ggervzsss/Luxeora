@@ -1,0 +1,32 @@
+/*
+ * Tailwind without its preflight reset: the Luxeora design system (luxeora.css) sets its own
+ * base styles, and preflight would undo things like inline icons and list bullets.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./luxeora.css";
+
+/* Luxeora tokens as Tailwind theme values, e.g. bg-navy, text-teal-d, font-serif, rounded-lx */
+@theme inline {
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-navy-50: var(--navy-50);
+  --color-teal: var(--teal);
+  --color-teal-d: var(--teal-d);
+  --color-teal-50: var(--teal-50);
+  --color-gold: var(--gold);
+  --color-gold-d: var(--gold-d);
+  --color-gold-50: var(--gold-50);
+  --color-ivory: var(--ivory);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --font-sans: var(--sans);
+  --font-serif: var(--serif);
+  --radius-lx: var(--r);
+}
