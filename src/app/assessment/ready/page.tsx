@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Screen from "@/components/Screen";
-import html from "@/screens/html/t06-certificate-locked";
+import html from "@/screens/html/25-assessment-overview";
 
-export const metadata: Metadata = { title: "Certificate \u2013 locked" };
+export const metadata: Metadata = { title: "Assessment overview \u00b7 Ready to start" };
 
 export default function Page() {
   return <Screen html={html} />;
