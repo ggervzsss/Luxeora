@@ -4,7 +4,7 @@
  * The prototype shows the same course at four points: a fresh account, halfway through,
  * completed with the certificate ready to claim, and with the certificate issued. Screens
  * that show progress have one design per state; StateScreen picks the one stored here.
- * A link with ?state= (the "Demo progress" switcher, logging in, onboarding, passing the
+ * A link with ?state= (the progress view switcher, logging in, onboarding, passing the
  * assessment, claiming the certificate) changes the stored state.
  */
 import type { Progress } from "@/screens/registry";

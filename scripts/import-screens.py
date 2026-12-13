@@ -243,10 +243,8 @@ def switcher(m: re.Match) -> str:
             items.append(f'<li><a class="dp-pill on" href="{href}" title="Back to before the certificate was claimed">{label}</a></li>')
         else:
             items.append(f'<li><a class="dp-pill" href="{href}">{label}</a></li>')
-    note = '<span class="dp-note">Showing: certificate issued</span>' if cur == "issued" else ""
-    return ('<nav class="demo-progress" aria-label="Demo progress (prototype control)">'
-            '<span class="dp-label">Demo progress (prototype control)</span>'
-            f'<ul class="dp-pills">{"".join(items)}</ul>{note}</nav>')
+    return ('<nav class="demo-progress" aria-label="Progress view">'
+            f'<ul class="dp-pills">{"".join(items)}</ul></nav>')
 
 
 def rewrite_tag(m: re.Match) -> str:

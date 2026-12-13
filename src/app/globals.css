@@ -32,29 +32,22 @@
 }
 
 /*
- * "Demo progress" switcher at the end of screens that show progress (the canvas's
- * demo-progress component). A prototype control, so it is styled apart from the product UI:
- * dashed rule, muted caps label. Pills are 44 px tall for touch, with a visible focus ring.
+ * Progress view switcher at the end of screens that show progress (the canvas's
+ * demo-progress component). Deliberately quiet: no label, faint text that only stands out
+ * on hover or keyboard focus. Targets stay 44 px tall for touch, with a visible focus ring.
  */
 .demo-progress {
   margin-top: 8px;
   padding: 16px 0 4px;
-  border-top: 1px dashed #cbd5e1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
-}
-.demo-progress .dp-label {
-  font: 600 12px/1.3 var(--sans);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #5b6b80;
+  gap: 0 2px;
 }
 .demo-progress .dp-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -66,32 +59,22 @@
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid #94a3b8;
-  background: #fff;
-  color: #14283f;
-  font: 600 14px/1 var(--sans);
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #e4e8ee;
+  font: 500 11px/1 var(--sans);
   text-decoration: none;
 }
+.demo-progress .dp-pill.on {
+  color: #d3d9e1;
+}
 .demo-progress a.dp-pill:hover {
-  background: #eef2f7;
-  color: #14283f;
+  color: #5b6b80;
 }
 .demo-progress a.dp-pill:focus-visible {
-  outline: 3px solid #147d80;
-  outline-offset: 2px;
-}
-.demo-progress .dp-pill.on {
-  background: #14283f;
-  border-color: #14283f;
-  color: #fff;
-}
-.demo-progress a.dp-pill.on:hover {
-  background: #1c3654;
-  color: #fff;
-}
-.demo-progress .dp-note {
-  font: 400 12px/1.3 var(--sans);
-  color: #5b6b80;
+  outline: 2px solid #147d80;
+  outline-offset: -4px;
+  color: #14283f;
 }

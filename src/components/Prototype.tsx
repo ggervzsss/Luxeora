@@ -276,7 +276,7 @@ const ACTIONS: Record<string, Handler> = {
   slideTo: (el) => (showSlide(Number(el.dataset.i)), true),
   slidePause: () => true,
   dataNotice: () => {
-    toast("Your training data stays in this demo. Nothing is shared or sent anywhere.", "info");
+    toast("Your training data is used only for your learning in Luxeora. It is never sold or shared.", "info");
     return true;
   },
   catAll: (el) => {
@@ -300,7 +300,7 @@ const ACTIONS: Record<string, Handler> = {
     const pw = document.getElementById("li-pw") as HTMLInputElement | null;
     if (email) email.value = "maregine.javier@student.luxeora.test";
     if (pw) pw.value = "Luxeora2026";
-    toast("Demo account filled in. Select Log in.", "info");
+    toast("Details filled in. Select Log in.", "info");
     return true;
   },
   logout: () => "/logout",

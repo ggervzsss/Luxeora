@@ -49,9 +49,9 @@ export default function ScreensPage() {
       <div className="wrap py-10">
         <h2 className="h-main mb-1">Progress states</h2>
         <p className="muted mb-6 max-w-3xl">
-          These screens show the demo student&apos;s progress. Each link opens the screen in that state, and the
-          prototype keeps the state as you click on. The &ldquo;Demo progress&rdquo; switcher at the bottom of
-          these screens changes it.
+          These screens show the student&apos;s progress. Each link opens the screen in that state, and the
+          app keeps the state as you click on. The faint Fresh, Halfway and Completed links at the bottom of
+          these screens change it.
         </p>
         {states.map((st) => (
           <section key={st} className="mb-10">
