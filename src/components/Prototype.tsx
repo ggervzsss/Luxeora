@@ -288,7 +288,23 @@ const ACTIONS: Record<string, Handler> = {
 
   // Student app chrome
   openSide: (el) => {
-    el.closest(".shell")?.querySelector(".side")?.classList.toggle("open");
+    const side = el.closest(".shell")?.querySelector(".side");
+    if (!side) return true;
+    const open = side.classList.toggle("open");
+    const next = side.nextElementSibling;
+    if (open && !next?.classList.contains("scrim")) {
+      // Same dimmed backdrop as the canvas "Menu open" screen; tapping it closes the menu.
+      const scrim = document.createElement("div");
+      scrim.className = "scrim";
+      scrim.dataset.act = "closeSide";
+      side.after(scrim);
+    } else if (!open && next?.classList.contains("scrim")) next.remove();
+    return true;
+  },
+  closeSide: (el) => {
+    const shell = el.closest(".shell");
+    shell?.querySelector(".side")?.classList.remove("open");
+    shell?.querySelectorAll(".scrim").forEach((s) => s.remove());
     return true;
   },
 

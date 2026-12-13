@@ -9,17 +9,6 @@
         "dev"
       ],
       "port": 3000
-    },
-    {
-      "name": "luxeora-test",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "start",
-        "--",
-        "-p",
-        "3002"
-      ],
-      "port": 3002
     }
   ]
 }

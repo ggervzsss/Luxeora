@@ -29,3 +29,14 @@ manual review. Not user research.
 |---|---|---|---|
 | 12 | Night audit "Check answer" did nothing when pressed | Norman: feedback; Nielsen #1 visibility of status | Button now works and tells you right away whether your answer is correct and why (prototype behaviour only; screen design unchanged) |
 | 13 | Night audit activities 3.2 and 3.3 had "Start" buttons that went nowhere, and 3.1 had no results screen, so the flow stopped halfway | Nielsen #1 visibility of status, #3 user control; Norman: feedback, mapping | Added three screens on desktop, tablet and phone: **End-of-Day Arrivals Review** (3.2, one booking decision), **Night Shift Report** (3.3, one occupancy question) and **Night Audit Results** (3.1 results, same layout as the Virtual Reception Desk results). "Start" now opens 3.2 and 3.3. A correct answer in 3.1 opens the results; 3.2 and 3.3 explain each answer. All hotel data is fictional. |
+
+## Round 3 — Profile, notifications and simulator (Dec 12–13, 2026)
+
+Requested changes to the information architecture. Not user research.
+
+| # | Change requested | Principle | Change |
+|---|---|---|---|
+| 14 | Achievements and My Progress were separate sidebar items, away from the student's own profile | Nielsen #8 aesthetic and minimalist design; IA grouping | Both moved into **My Profile** as tabs (Overview · Progress · Achievements). The sidebar now lists 9 items instead of 11; the sidebar progress card links to the Progress tab |
+| 15 | Hotel Simulator looked like any other menu item | Norman: signifiers; visual hierarchy | Simulator gets its own highlighted sidebar card with a gold "Exclusive feature" tag |
+| 16 | The bell and "Edit profile" did nothing | Norman: feedback; Nielsen #1, #3 user control | Added **Notifications** (filter all/unread, mark all as read) and **Edit profile** (with "changes saved" and "fix the errors" states) on desktop, tablet and phone. The bell opens Notifications from every screen |
+| 17 | On tablet and phone the open menu had no backdrop and the header name was cut off | Nielsen #4 consistency; Norman: feedback | App now matches the canvas: the page behind the open menu is dimmed and tapping it closes the menu; the header shows only the avatar below 960 px |
