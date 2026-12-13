@@ -1,12 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { screens } from "@/screens/registry";
+import { progressLabels, screens, type Progress, type ScreenEntry } from "@/screens/registry";
 
 export const metadata: Metadata = { title: "Screen gallery" };
 
-/** Every screen in the prototype, grouped like the pages of the design canvas. */
+function ScreenCard({ s }: { s: ScreenEntry }) {
+  return (
+    <li>
+      <Link href={s.route} className="card hoverable flex h-full flex-col gap-1 p-4 no-underline">
+        <span className="h-card">{s.title}</span>
+        <span className="cap break-all">{s.route}</span>
+      </Link>
+    </li>
+  );
+}
+
+const GRID = "grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+
+/**
+ * Every screen in the prototype. Screens that show the student's progress come first, once per
+ * progress state; the rest are grouped like the pages of the design canvas.
+ */
 export default function ScreensPage() {
-  const groups = Array.from(new Set(screens.map((s) => s.group)));
+  const states = Object.keys(progressLabels) as Progress[];
+  const shared = screens.filter((s) => s.state === null);
+  const groups = Array.from(new Set(shared.map((s) => s.group)));
   return (
     <main className="min-h-screen bg-bg">
       <header className="bg-navy text-white">
@@ -29,22 +47,33 @@ export default function ScreensPage() {
         </div>
       </header>
       <div className="wrap py-10">
+        <h2 className="h-main mb-1">Progress states</h2>
+        <p className="muted mb-6 max-w-3xl">
+          These screens show the student&apos;s progress. Each link opens the screen in that state, and the
+          app keeps the state as you click on. The faint Fresh, Halfway and Completed links at the bottom of
+          these screens change it.
+        </p>
+        {states.map((st) => (
+          <section key={st} className="mb-10">
+            <h3 className="h-sec mb-3">{progressLabels[st]}</h3>
+            <ul className={GRID}>
+              {screens
+                .filter((s) => s.state === st)
+                .map((s) => (
+                  <ScreenCard key={s.id} s={s} />
+                ))}
+            </ul>
+          </section>
+        ))}
+        <h2 className="h-main mb-6 mt-14">All other screens</h2>
         {groups.map((group) => (
           <section key={group} className="mb-10">
             <h2 className="h-sec mb-3">{group}</h2>
-            <ul className="grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {screens
+            <ul className={GRID}>
+              {shared
                 .filter((s) => s.group === group)
                 .map((s) => (
-                  <li key={s.id}>
-                    <Link
-                      href={s.route}
-                      className="card hoverable flex h-full flex-col gap-1 p-4 no-underline"
-                    >
-                      <span className="h-card">{s.title}</span>
-                      <span className="cap break-all">{s.route}</span>
-                    </Link>
-                  </li>
+                  <ScreenCard key={s.id} s={s} />
                 ))}
             </ul>
           </section>

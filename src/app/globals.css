@@ -30,3 +30,51 @@
   --font-serif: var(--serif);
   --radius-lx: var(--r);
 }
+
+/*
+ * Progress view switcher at the end of screens that show progress (the canvas's
+ * demo-progress component). Deliberately quiet: no label, faint text that only stands out
+ * on hover or keyboard focus. Targets stay 44 px tall for touch, with a visible focus ring.
+ */
+.demo-progress {
+  margin-top: 8px;
+  padding: 16px 0 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2px;
+}
+.demo-progress .dp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-progress .dp-pill {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #e4e8ee;
+  font: 500 11px/1 var(--sans);
+  text-decoration: none;
+}
+.demo-progress .dp-pill.on {
+  color: #d3d9e1;
+}
+.demo-progress a.dp-pill:hover {
+  color: #5b6b80;
+}
+.demo-progress a.dp-pill:focus-visible {
+  outline: 2px solid #147d80;
+  outline-offset: -4px;
+  color: #14283f;
+}

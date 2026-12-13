@@ -9,6 +9,11 @@ links between artboards into app routes, and writes:
   src/screens/registry.ts       id -> route, title and group (used by /screens)
   src/app/<route>/page.tsx      one page per screen
 
+Screens that change with the student's progress (dashboard, course, lessons, assessment,
+certificates, profile, notifications) have one artboard per progress state on the canvas
+(Fresh, Halfway, Completed, Certificate issued). They share one route here: the page gets all
+the variants and <StateScreen /> shows the one for the stored progress state, or ?state=.
+
 Run it again after re-exporting screens from the canvas:
   python3 scripts/import-screens.py
 """
@@ -35,11 +40,6 @@ SCREENS = [
     ("onb-5", "/onboarding/5", "Onboarding · Step 5", "Public & onboarding"),
     ("34-verify-certificate", "/verify", "Verify a certificate", "Public & onboarding"),
     # Learning
-    ("05-student-dashboard", "/dashboard", "Student dashboard", "Learning"),
-    ("06-course-overview", "/course", "Course overview", "Learning"),
-    ("07-topic-1-reservations", "/course/lesson-1", "Lesson 1 · Hotel Reservation Management", "Learning"),
-    ("08-topic-2-reception", "/course/lesson-2", "Lesson 2 · Guest Reception Services", "Learning"),
-    ("08b-topic-3-night-audit", "/course/lesson-3", "Lesson 3 · Night Audit and Reports", "Learning"),
     ("09-lesson-1-1-hotel-room-types", "/course/section-1-1", "Section 1.1 Hotel Room Types and Availability", "Learning"),
     ("10-lesson-1-2-processing-guest-reservations", "/course/section-1-2", "Section 1.2 Processing Guest Reservations", "Learning"),
     ("11-lesson-1-3-managing-modifying-and", "/course/section-1-3", "Section 1.3 Managing, Modifying and Cancelling Bookings", "Learning"),
@@ -89,22 +89,17 @@ SCREENS = [
     ("ci-z0", "/simulator/check-in/review", "Check-in 7 · Review and complete", "Check-in steps"),
     ("ci-z1", "/simulator/check-in/complete", "Check-in complete", "Check-in steps"),
     # Assessment and certificates
-    ("25-assessment-overview", "/assessment", "Assessment overview", "Assessment & certificates"),
+    ("25-assessment-overview", "/assessment/ready", "Assessment overview · Ready to start", "Assessment & certificates"),
     ("26-knowledge-assessment", "/assessment/knowledge", "Knowledge assessment", "Assessment & certificates"),
     ("27-practical-assessment", "/assessment/practical", "Practical assessment", "Assessment & certificates"),
     ("28-assessment-passed", "/assessment/passed", "Assessment passed", "Assessment & certificates"),
     ("29-assessment-not-passed", "/assessment/not-passed", "Assessment not passed", "Assessment & certificates"),
-    ("32-my-certificates", "/certificates", "My certificates", "Assessment & certificates"),
     ("33-certificate-view", "/certificates/view", "Certificate view", "Assessment & certificates"),
 ] + [
     (f"q{n:02d}", f"/assessment/knowledge/{n}", f"Question {n}", "Quiz") for n in range(1, 19)
 ] + [
     # Account and support
-    ("35-profile", "/profile", "Profile · Overview", "Account & support"),
-    ("30-my-progress", "/profile/progress", "Profile · Progress", "Account & support"),
-    ("31-achievements", "/profile/achievements", "Profile · Achievements", "Account & support"),
     ("35b-edit-profile", "/profile/edit", "Edit profile", "Account & support"),
-    ("39-notifications", "/notifications", "Notifications", "Account & support"),
     ("36-settings", "/settings", "Settings", "Account & support"),
     ("37-help-and-support", "/help", "Help and support", "Account & support"),
     ("38-academic-references", "/references", "Academic references", "Account & support"),
@@ -112,10 +107,6 @@ SCREENS = [
     ("t01-login-validation-errors", "/states/login-validation-errors", "Login – validation errors", "States"),
     ("t02-login-invalid-credentials", "/states/login-invalid-credentials", "Login – invalid credentials", "States"),
     ("t03-register-validation-errors", "/states/register-validation-errors", "Register – validation errors", "States"),
-    ("t04-dashboard-new-student", "/states/dashboard-new-student", "Dashboard – new student", "States"),
-    ("t05-assessment-locked", "/states/assessment-locked", "Assessment – locked", "States"),
-    ("t06-certificate-locked", "/states/certificate-locked", "Certificate – locked", "States"),
-    ("t07-certificate-ready-to-claim", "/states/certificate-ready", "Certificate – ready to claim", "States"),
     ("t08-new-reservation-date-conflict", "/states/reservation-date-conflict", "New reservation – date conflict", "States"),
     ("t09-check-in-room-not-ready", "/states/check-in-room-not-ready", "Check-in – room not ready", "States"),
     ("t10-check-in-reservation-not-found", "/states/check-in-not-found", "Check-in – reservation not found", "States"),
@@ -139,7 +130,56 @@ SCREENS = [
     ("f03-user-flows", "/user-flows", "User flows", "Foundations"),
 ]
 
+PROGRESS = ["fresh", "halfway", "completed", "issued"]
+PROGRESS_LABEL = {"fresh": "Fresh account", "halfway": "Halfway", "completed": "Completed (ready to claim)",
+                  "issued": "Certificate issued"}
+
+# Screens that show the student's progress: route, title, group, one artboard per progress state.
+STATEFUL = [
+    ("/dashboard", "Student dashboard", "Learning",
+     ["t04-dashboard-new-student", "05-student-dashboard", "05-student-dashboard-completed", "05-student-dashboard-issued"]),
+    ("/course", "Course overview", "Learning",
+     ["06-course-overview-fresh", "06-course-overview", "06-course-overview-completed", "06-course-overview-issued"]),
+    ("/course/lesson-1", "Lesson 1 · Hotel Reservation Management", "Learning",
+     ["07-topic-1-reservations-fresh", "07-topic-1-reservations", "07-topic-1-reservations-completed", "07-topic-1-reservations-issued"]),
+    ("/course/lesson-2", "Lesson 2 · Guest Reception Services", "Learning",
+     ["08-topic-2-reception-fresh", "08-topic-2-reception", "08-topic-2-reception-completed", "08-topic-2-reception-issued"]),
+    ("/course/lesson-3", "Lesson 3 · Night Audit and Reports", "Learning",
+     ["08b-topic-3-night-audit-fresh", "08b-topic-3-night-audit", "08b-topic-3-night-audit-completed", "08b-topic-3-night-audit-issued"]),
+    ("/assessment", "Assessment overview", "Assessment & certificates",
+     ["25-assessment-overview-fresh", "t05-assessment-locked", "25-assessment-overview-completed", "25-assessment-overview-issued"]),
+    ("/certificates", "My certificates", "Assessment & certificates",
+     ["32-my-certificates-fresh", "t06-certificate-locked", "t07-certificate-ready-to-claim", "32-my-certificates"]),
+    ("/profile", "Profile · Overview", "Account & support",
+     ["35-profile-fresh", "35-profile-halfway", "35-profile-completed", "35-profile"]),
+    ("/profile/progress", "Profile · Progress", "Account & support",
+     ["30-my-progress-fresh", "30-my-progress-halfway", "30-my-progress-completed", "30-my-progress"]),
+    ("/profile/achievements", "Profile · Achievements", "Account & support",
+     ["31-achievements-fresh", "31-achievements-halfway", "31-achievements-completed", "31-achievements"]),
+    ("/notifications", "Notifications", "Account & support",
+     ["39-notifications-fresh", "39-notifications-halfway", "39-notifications-completed", "39-notifications"]),
+]
+# Artboard -> (route, progress state) for every state variant.
+VARIANT = {sid: (route, st) for route, _, _, sids in STATEFUL for sid, st in zip(sids, PROGRESS)}
+
+# Screens whose links set the progress state (?state=) instead of keeping the stored one:
+# every state variant, the screens that belong to one state, and the points in the journey
+# where the state changes (logging in, onboarding a new account, passing the assessment).
+SETS_STATE = set(VARIANT) | {
+    "t17-dialog-claim-certificate", "t18-dialog-log-out", "33-certificate-view", "t23-profile-updated",
+    "28-assessment-passed", "02-login", "04-onboarding", "onb-2", "onb-3", "onb-4", "onb-5",
+}
+
+# Old state URLs now open the shared screen in that state (see next.config.ts).
+OLD_STATE_URLS = {
+    "/states/dashboard-new-student": "/dashboard?state=fresh",
+    "/states/assessment-locked": "/assessment?state=halfway",
+    "/states/certificate-locked": "/certificates?state=halfway",
+    "/states/certificate-ready": "/certificates?state=completed",
+}
+
 ROUTE = {sid: route for sid, route, _, _ in SCREENS}
+ROUTE.update({sid: route for sid, (route, _) in VARIANT.items()})
 ROUTE["quiz"] = "/assessment/knowledge/1"
 
 # data-go keys used by the canvas prototype -> artboard
@@ -168,6 +208,7 @@ GO = {
     "design-system": "f01-design-system", "architecture": "f02-information-architecture",
     "user-flow": "f03-user-flows",
 }
+GO["assessment"] = "t05-assessment-locked"  # /assessment, in the stored progress state
 GO_ROUTE = {k: ROUTE[v] for k, v in GO.items()}
 GO_ROUTE["gallery"] = "/screens"
 
@@ -175,6 +216,35 @@ unknown_links = set()
 
 # data-act buttons that the prototype makes clickable even though the canvas shows them disabled
 ENABLE_ACTS = ["modRes", "cancelRes", "modSave", "modReset", "gsResolve", "naCheck", "arCheck", "srCheck", "prefSave"]
+
+
+current_sid = ""  # the artboard being converted (rewrite_tag reads it)
+
+
+def link_target(sid: str) -> str:
+    """App route for a link to an artboard. A state variant gets ?state= when the linking screen sets the state."""
+    if sid in VARIANT and current_sid in SETS_STATE:
+        route, st = VARIANT[sid]
+        return f"{route}?state={st}"
+    return ROUTE[sid]
+
+
+def switcher(m: re.Match) -> str:
+    """The canvas's demo-progress component as plain links (Prototype keeps the chosen state)."""
+    a = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(0)))
+    cur = a["current"]
+    items = []
+    for st, label in (("fresh", "Fresh"), ("halfway", "Halfway"), ("completed", "Completed")):
+        route = VARIANT[a[f"{st}-href"][: -len(".dc.html")]][0]
+        href = f"{route}?state={st}"
+        if st == cur:
+            items.append(f'<li><span class="dp-pill on" aria-current="true">{label}</span></li>')
+        elif st == "completed" and cur == "issued":
+            items.append(f'<li><a class="dp-pill on" href="{href}" title="Back to before the certificate was claimed">{label}</a></li>')
+        else:
+            items.append(f'<li><a class="dp-pill" href="{href}">{label}</a></li>')
+    return ('<nav class="demo-progress" aria-label="Progress view">'
+            f'<ul class="dp-pills">{"".join(items)}</ul></nav>')
 
 
 def rewrite_tag(m: re.Match) -> str:
@@ -187,7 +257,7 @@ def rewrite_tag(m: re.Match) -> str:
         if page.endswith(".dc.html"):
             sid = page[: -len(".dc.html")]
             if sid in ROUTE:
-                new = ROUTE[sid] + (f"#{frag}" if frag else "")
+                new = link_target(sid) + (f"#{frag}" if frag else "")
                 return tag.replace(href.group(0), f' href="{new}"')
             unknown_links.add(val)
         elif val in ("#", "") and go and go.group(1) in GO_ROUTE:
@@ -201,11 +271,14 @@ def rewrite_tag(m: re.Match) -> str:
 
 
 def convert(sid: str) -> str:
-    s = (SRC / f"{sid}.dc.html").read_text()
+    global current_sid
+    current_sid = sid
+    s = (SRC / f"{sid}.dc.html").read_text(encoding="utf-8")
     body = s[s.index("</helmet>") + len("</helmet>"): s.index("</x-dc>")].strip()
     # Artboard frame -> plain screen root; drop the canvas-only zoom wrappers.
     body = re.sub(r'^<div class="lx-(?:frame|fixed)" style="[^"]*">', '<div class="lx-frame">', body)
     body = re.sub(r'\sstyle="zoom:\s*[0-9.]+;?"', "", body)
+    body = re.sub(r'<dc-import name="demo-progress"[^>]*></dc-import>', switcher, body)
     # Links between artboards -> app routes.
     body = re.sub(r"<a\b[^>]*>", rewrite_tag, body)
     body = re.sub(r"<(?:div|span|button|li)\b[^>]*\sdata-go=\"[^\"]*\"[^>]*>", rewrite_tag, body)
@@ -215,6 +288,14 @@ def convert(sid: str) -> str:
             r'(<button\b[^>]*data-act="(?:%s)"[^>]*?)%s' % ("|".join(ENABLE_ACTS), attr), r"\1", body
         )
     return body
+
+
+def write_html(sid: str) -> None:
+    (OUT_HTML / f"{sid}.ts").write_text(
+        f"// Generated by scripts/import-screens.py from design-source/{sid}.dc.html — do not edit by hand.\n"
+        f"const html = {json.dumps(convert(sid), ensure_ascii=False)};\nexport default html;\n",
+        encoding="utf-8",
+    )
 
 
 def route_dir(route: str) -> Path:
@@ -228,10 +309,7 @@ def main() -> None:
     for sid, route, title, group in SCREENS:
         assert route not in seen, route
         seen.add(route)
-        (OUT_HTML / f"{sid}.ts").write_text(
-            f"// Generated by scripts/import-screens.py from design-source/{sid}.dc.html — do not edit by hand.\n"
-            f"const html = {json.dumps(convert(sid), ensure_ascii=False)};\nexport default html;\n"
-        )
+        write_html(sid)
         d = route_dir(route)
         d.mkdir(parents=True, exist_ok=True)
         (d / "page.tsx").write_text(
@@ -239,15 +317,49 @@ def main() -> None:
             f'import Screen from "@/components/Screen";\n'
             f'import html from "@/screens/html/{sid}";\n\n'
             f"export const metadata: Metadata = {{ title: {json.dumps(title)} }};\n\n"
-            f"export default function Page() {{\n  return <Screen html={{html}} />;\n}}\n"
+            f"export default function Page() {{\n  return <Screen html={{html}} />;\n}}\n",
+            encoding="utf-8",
         )
-        registry.append({"id": sid, "route": route, "title": title, "group": group})
+        registry.append({"id": sid, "route": route, "title": title, "group": group, "state": None})
+    for route, title, group, sids in STATEFUL:
+        assert route not in seen, route
+        seen.add(route)
+        names = []
+        for sid, st in zip(sids, PROGRESS):
+            write_html(sid)
+            names.append(f"{st} from \"@/screens/html/{sid}\"")
+            registry.append({"id": sid, "route": f"{route}?state={st}", "title": title, "group": group, "state": st})
+        imports = "".join(f"import {n};\n" for n in names)
+        d = route_dir(route)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "page.tsx").write_text(
+            f'import type {{ Metadata }} from "next";\n'
+            f'import StateScreen from "@/components/StateScreen";\n'
+            f"{imports}\n"
+            f"export const metadata: Metadata = {{ title: {json.dumps(title)} }};\n\n"
+            f"/** One screen, four progress states: StateScreen shows the stored state, or ?state=. */\n"
+            f"export default function Page() {{\n"
+            f"  return <StateScreen variants={{{{ fresh, halfway, completed, issued }}}} />;\n}}\n",
+            encoding="utf-8",
+        )
     (ROOT / "src" / "screens" / "registry.ts").write_text(
         "// Generated by scripts/import-screens.py — do not edit by hand.\n"
-        "export type ScreenEntry = { id: string; route: string; title: string; group: string };\n\n"
-        f"export const screens: ScreenEntry[] = {json.dumps(registry, indent=2, ensure_ascii=False)};\n"
+        "export type Progress = \"fresh\" | \"halfway\" | \"completed\" | \"issued\";\n"
+        "export type ScreenEntry = { id: string; route: string; title: string; group: string; state: Progress | null };\n\n"
+        f"export const progressLabels: Record<Progress, string> = {json.dumps(PROGRESS_LABEL, ensure_ascii=False)};\n\n"
+        f"export const screens: ScreenEntry[] = {json.dumps(registry, indent=2, ensure_ascii=False)};\n\n"
+        f"/** Old URLs of the progress states, now one route each with ?state= (used by next.config.ts). */\n"
+        f"export const oldStateUrls: Record<string, string> = {json.dumps(OLD_STATE_URLS, indent=2)};\n",
+        encoding="utf-8",
     )
-    print(f"Wrote {len(SCREENS)} screens.")
+    # Generated pages of the old state URLs: they redirect now (next.config.ts), so remove them.
+    for old in OLD_STATE_URLS:
+        page = route_dir(old) / "page.tsx"
+        if page.exists() and 'import Screen from "@/components/Screen"' in page.read_text(encoding="utf-8"):
+            page.unlink()
+            if not any(page.parent.iterdir()):
+                page.parent.rmdir()
+    print(f"Wrote {len(SCREENS)} screens and {len(STATEFUL)} screens with progress states ({len(VARIANT)} variants).")
     if unknown_links:
         print("Links to artboards that are not imported:", sorted(unknown_links))
 

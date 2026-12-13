@@ -11,10 +11,15 @@
  *
  * Most controls carry the `data-act` name the designer gave them on the canvas;
  * ACTIONS handles those. Controls without one are matched by their label in LABELS.
+ *
+ * The demo student's progress state (fresh, halfway, completed, certificate issued) is
+ * kept in src/lib/progress.ts. Links with ?state= set it (StateScreen does that), and so
+ * do the screens in PATH_PROGRESS that belong to one point in the course.
  */
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { DEFAULT_PROGRESS, isProgress, readProgress, writeProgress, type Progress } from "@/lib/progress";
 
 /** What a handler returns: a route to open, `true` when it handled the click itself, or nothing to fall through. */
 type Result = string | true | void;
@@ -222,6 +227,20 @@ function applyPrefs() {
   );
 }
 
+/** Screens that belong to one progress state set it when they open. */
+const PATH_PROGRESS: Array<[RegExp, Progress]> = [
+  [/^\/onboarding(\/\d)?$/, "fresh"], // a new account
+  [/^\/assessment\/passed$/, "completed"],
+  [/^\/certificates\/claim$/, "completed"],
+  [/^\/certificates\/view$/, "issued"],
+];
+
+/** The progress state the current screen shows: ?state=, else the stored one, else Halfway. */
+function currentProgress(): Progress {
+  const asked = new URLSearchParams(window.location.search).get("state");
+  return isProgress(asked) ? asked : (readProgress() ?? DEFAULT_PROGRESS);
+}
+
 const hrefOf = (el: HTMLElement) => el.getAttribute("href") ?? "";
 const isDeadLink = (el: HTMLElement) => el.tagName === "A" && ["", "#"].includes(hrefOf(el));
 
@@ -257,7 +276,7 @@ const ACTIONS: Record<string, Handler> = {
   slideTo: (el) => (showSlide(Number(el.dataset.i)), true),
   slidePause: () => true,
   dataNotice: () => {
-    toast("Your training data stays in this demo. Nothing is shared or sent anywhere.", "info");
+    toast("Your training data is used only for your learning in Luxeora. It is never sold or shared.", "info");
     return true;
   },
   catAll: (el) => {
@@ -281,7 +300,7 @@ const ACTIONS: Record<string, Handler> = {
     const pw = document.getElementById("li-pw") as HTMLInputElement | null;
     if (email) email.value = "maregine.javier@student.luxeora.test";
     if (pw) pw.value = "Luxeora2026";
-    toast("Demo account filled in. Select Log in.", "info");
+    toast("Details filled in. Select Log in.", "info");
     return true;
   },
   logout: () => "/logout",
@@ -502,8 +521,9 @@ const ACTIONS: Record<string, Handler> = {
     return true;
   },
   resetMine: () => {
+    writeProgress("fresh");
     toast("Your progress has been reset.", "info");
-    return "/states/dashboard-new-student";
+    return "/dashboard?state=fresh";
   },
 
   // Foundations pages
@@ -534,6 +554,7 @@ const LABELS: Array<[RegExp, Handler]> = [
   [
     /^Issue my certificate$/,
     () => {
+      writeProgress("issued");
       toast("Certificate issued.");
       return "/certificates/view";
     },
@@ -541,7 +562,7 @@ const LABELS: Array<[RegExp, Handler]> = [
   [
     /^View certificate$/,
     (_el, { path }) => {
-      if (path === "/states/certificate-locked") {
+      if (path === "/certificates" && ["fresh", "halfway"].includes(currentProgress())) {
         toast("Your certificate unlocks after you pass the final assessment.", "info");
         return true;
       }
@@ -676,8 +697,15 @@ export default function Prototype() {
       if (e.key === "Enter" && el.dataset?.href && el.tagName !== "A" && el.closest(".lx-screen")) go(el.dataset.href);
     };
 
+    // StateScreen swapped in another progress state's markup: re-apply profile and settings.
+    const onScreen = () => {
+      applyPrefs();
+      applyProfile();
+    };
+
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("luxeora:screen", onScreen);
     document.addEventListener("submit", onSubmit, true);
     document.addEventListener("change", onChange);
     return () => {
@@ -685,6 +713,7 @@ export default function Prototype() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("submit", onSubmit, true);
       document.removeEventListener("change", onChange);
+      window.removeEventListener("luxeora:screen", onScreen);
     };
   }, [router]);
 
@@ -695,6 +724,8 @@ export default function Prototype() {
     applyPrefs();
     applyProfile();
     pendingPhoto = undefined;
+    const owned = PATH_PROGRESS.find(([re]) => re.test(pathname));
+    if (owned) writeProgress(owned[1]);
     const id = window.location.hash.slice(1);
     if (id) window.setTimeout(() => scrollToId(id), 50);
   }, [pathname]);
